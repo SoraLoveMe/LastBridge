@@ -1,4 +1,4 @@
-name: Build ValkyrieBridge v5 Pro 1GB APK
+name: Build ValkyrieBridge v6 Stable 1GB APK
 on:
   push:
     branches: [ main, master ]
@@ -17,7 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Install tools & download v5.0 1GB project chunks
+      - name: Install tools & download v6.0 Stable project chunks
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet gdown pillow
@@ -38,33 +38,33 @@ jobs:
             done
             echo "Failed to download $out"; exit 1
           }
-          dl 1-qpdbHF4eFHehXSUA1__h0aZzJiLkTXQ p1.bin
-          dl 1glzSEZ_YpVvXGAR2Mn1a8xQDOL5p02Wu p2.bin
-          dl 13xAwP_4_JWuMmUX0tWm300dRAVcykXZL p3.bin
-          dl 1RqHolvYk10MF7XiTv8VfYzcLoOfoSgRO p4.bin
-          dl 1ceZdShD6CE5r61weeBTsLmq8eUff9mBg p5.bin
-          dl 1GTAVf68W5AHRVzPi7DtJIBodJqvPN9lh p6.bin
-          dl 1Q547fvHAfjqNJu2TSe9meqyJZkcuqYL2 p7.bin
+          dl 1j2plz7d28hmCeX0qCgcQ_WBz5eJ9zt6_ p1.bin
+          dl 1PrBBJ0iRhu1c65YvlS8J-FfVAMA9DVzd p2.bin
+          dl 10KY1vuY98yKl2QJKDKb-GDvTRm9nc7EZ p3.bin
+          dl 1OsNlw_Y-GGrISwwvKsJt9Ol4E_QnfFfM p4.bin
+          dl 1zGuknsueBmYYWzcSxKJUw0bxdhSrVUPs p5.bin
+          dl 1utiX94ezcwkgfSUhs9TIGGl_uLkvb_JM p6.bin
+          dl 1fZX6UGrZJQWc-UUPIbl9bL1uDu3w1MOr p7.bin
           cat p1.bin p2.bin p3.bin p4.bin p5.bin p6.bin p7.bin > project.zip
           unzip -q -o project.zip -d build_src
           rm -f p*.bin project.zip
-      - name: Bake 1.12GB 4K/5K Anime Textures & 96kHz WAV Audio
+      - name: Bake 1.12GB Master Pack & GPU-Safe Runtime Pack
         working-directory: build_src
         run: |
           python3 bake_assets.py
           rm -rf asset_sources
-      - name: Build v5.0 1GB+ Debug APK
+      - name: Build v6.0 Stable 1GB+ APK
         working-directory: build_src
         run: |
           gradle assembleDebug --no-daemon
-          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk
-          ls -lh app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ValkyrieBridge-v6-1GB.apk
+          ls -lh app/build/outputs/apk/debug/ValkyrieBridge-v6-1GB.apk
       - name: Publish direct APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v5.0-${{ github.run_number }}" \
-            build_src/app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk \
-            --title "蔚蓝防线 v5.0 1GB 典藏版 (#${{ github.run_number }})" \
-            --notes "Pro Engine v5.0 二次元美少女 1.12 GB 直装 APK（无需解压）" \
+          gh release create "v6.0-${{ github.run_number }}" \
+            build_src/app/build/outputs/apk/debug/ValkyrieBridge-v6-1GB.apk \
+            --title "蔚蓝防线 v6.0 稳定修复版 1GB (#${{ github.run_number }})" \
+            --notes "修复安卓11+启动闪退与WebView显存OOM，1.12 GB 双层资源直装 APK" \
             --latest
