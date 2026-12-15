@@ -1,1 +1,38 @@
 
+name: Build LastBridge HD APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Download & reassemble HD project
+        run: |
+          curl -fsSL "https://drive.google.com/uc?export=download&id=1YhGAyDmPWK9nzPtYQ4n254XWHb-RVkU9" -o p1.bin
+          curl -fsSL "https://drive.google.com/uc?export=download&id=1ipQqFYQOtVGMUdd1JR-uotHmVZOQQ0eW" -o p2.bin
+          curl -fsSL "https://drive.google.com/uc?export=download&id=1OKQVgEry6K8qTdKyNUn3eljFDHPEk7G-" -o p3.bin
+          cat p1.bin p2.bin p3.bin > project.zip
+          unzip -o project.zip -x ".github/*"
+      - name: Bake 120MB+ HD PNG textures & stereo WAV BGM
+        run: |
+          pip install --quiet pillow
+          python3 bake_assets.py
+      - name: Build Debug APK
+        run: |
+          gradle assembleDebug --stacktrace
+          ls -lh app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastBridgeHD-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
