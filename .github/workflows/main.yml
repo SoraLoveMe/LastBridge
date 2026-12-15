@@ -24,10 +24,11 @@ jobs:
           gdown 1mpwCHD3XhkYNkKDVkkRdfTrkDDwxTZwT -O p4.bin
           gdown 1ujsCa_bEih-83kYM8EN4gecB4jMduGAE -O p5.bin
           cat p1.bin p2.bin p3.bin p4.bin p5.bin > project.zip
-          ls -lh p*.bin project.zip
           unzip -o project.zip -x ".github/*"
       - name: Bake 170MB+ 4K PNG textures & dual studio WAV soundtracks
-        run: python3 bake_assets.py
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 bake_assets.py
       - name: Build Debug APK
         run: |
           gradle assembleDebug --stacktrace
