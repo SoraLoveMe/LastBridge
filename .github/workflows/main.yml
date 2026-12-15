@@ -1,4 +1,4 @@
-name: Build LastBridge 3A APK
+name: Build ValkyrieBridge 1GB Anime APK
 on:
   push:
     branches: [ main, master ]
@@ -15,26 +15,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Download & reassemble 3A project
-        run: |
-          pip install --quiet gdown pillow
-          gdown 1bWM1JMDE8ol4w1q4fN6I_EFdiSNsdAO0 -O p1.bin
-          gdown 1hRFOk-nNCgsa_s0mAyORCIhbNdRZGLhc -O p2.bin
-          gdown 1-fRxJZ49wOFFR0TZjcDy_WubXRBu9x0- -O p3.bin
-          gdown 1mpwCHD3XhkYNkKDVkkRdfTrkDDwxTZwT -O p4.bin
-          gdown 1ujsCa_bEih-83kYM8EN4gecB4jMduGAE -O p5.bin
-          cat p1.bin p2.bin p3.bin p4.bin p5.bin > project.zip
-          unzip -o project.zip -x ".github/*"
-      - name: Bake 170MB+ 4K PNG textures & dual studio WAV soundtracks
+      - name: Install tools & download 1GB Anime project chunks
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          python3 bake_assets.py
-      - name: Build Debug APK
+          pip install --quiet gdown pillow
+          gdown 1JC3PykA73j7o-w-tOGr2fTLnLwHndfS4 -O p1.bin
+          gdown 17uXIT7Ts1EKOUwyqbhl_qCFLwkCHX9SS -O p2.bin
+          gdown 1OVZOQg1qFQz0p2nRnDrn1Dv_94LV3g3W -O p3.bin
+          gdown 1PXt504c2_0nIDS_wQ0aRlfDB9qU3N5bL -O p4.bin
+          gdown 1vtCUgdrCNKxeByDQrK2k5l1prRFJtiCK -O p5.bin
+          gdown 1_RpsAfQpFocLuCwluAVBD5ZA80jKfz28 -O p6.bin
+          gdown 146H3ohQGK4YUUAUZVXhChJYzQLHS6wpY -O p7.bin
+          cat p1.bin p2.bin p3.bin p4.bin p5.bin p6.bin p7.bin > project.zip
+          unzip -q -o project.zip -d build_src
+          rm -f p*.bin project.zip
+      - name: Bake 1.12GB 4K/5K Anime Textures & 96kHz WAV Audio
+        working-directory: build_src
         run: |
-          gradle assembleDebug --stacktrace
-          ls -lh app/build/outputs/apk/debug/*.apk
+          python3 bake_assets.py
+          rm -rf asset_sources
+          df -h
+      - name: Build 1GB+ Debug APK
+        working-directory: build_src
+        run: |
+          gradle assembleDebug --no-daemon
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastBridgeAAA-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: ValkyrieBridge-1GB-Anime-APK
+          path: build_src/app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0
