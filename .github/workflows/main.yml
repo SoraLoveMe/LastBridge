@@ -1,5 +1,4 @@
-
-name: Build LastBridge HD APK
+name: Build LastBridge 3A APK
 on:
   push:
     branches: [ main, master ]
@@ -16,23 +15,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Download & reassemble HD project
+      - name: Download & reassemble 3A project
         run: |
-          curl -fsSL "https://drive.google.com/uc?export=download&id=1YhGAyDmPWK9nzPtYQ4n254XWHb-RVkU9" -o p1.bin
-          curl -fsSL "https://drive.google.com/uc?export=download&id=1ipQqFYQOtVGMUdd1JR-uotHmVZOQQ0eW" -o p2.bin
-          curl -fsSL "https://drive.google.com/uc?export=download&id=1OKQVgEry6K8qTdKyNUn3eljFDHPEk7G-" -o p3.bin
-          cat p1.bin p2.bin p3.bin > project.zip
+          pip install --quiet gdown pillow
+          gdown 1bWM1JMDE8ol4w1q4fN6I_EFdiSNsdAO0 -O p1.bin
+          gdown 1hRFOk-nNCgsa_s0mAyORCIhbNdRZGLhc -O p2.bin
+          gdown 1-fRxJZ49wOFFR0TZjcDy_WubXRBu9x0- -O p3.bin
+          gdown 1mpwCHD3XhkYNkKDVkkRdfTrkDDwxTZwT -O p4.bin
+          gdown 1ujsCa_bEih-83kYM8EN4gecB4jMduGAE -O p5.bin
+          cat p1.bin p2.bin p3.bin p4.bin p5.bin > project.zip
+          ls -lh p*.bin project.zip
           unzip -o project.zip -x ".github/*"
-      - name: Bake 120MB+ HD PNG textures & stereo WAV BGM
-        run: |
-          pip install --quiet pillow
-          python3 bake_assets.py
+      - name: Bake 170MB+ 4K PNG textures & dual studio WAV soundtracks
+        run: python3 bake_assets.py
       - name: Build Debug APK
         run: |
           gradle assembleDebug --stacktrace
           ls -lh app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LastBridgeHD-debug-apk
+          name: LastBridgeAAA-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
