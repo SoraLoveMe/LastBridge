@@ -19,13 +19,30 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet gdown pillow
-          gdown 1JC3PykA73j7o-w-tOGr2fTLnLwHndfS4 -O p1.bin
-          gdown 17uXIT7Ts1EKOUwyqbhl_qCFLwkCHX9SS -O p2.bin
-          gdown 1OVZOQg1qFQz0p2nRnDrn1Dv_94LV3g3W -O p3.bin
-          gdown 1PXt504c2_0nIDS_wQ0aRlfDB9qU3N5bL -O p4.bin
-          gdown 1vtCUgdrCNKxeByDQrK2k5l1prRFJtiCK -O p5.bin
-          gdown 1_RpsAfQpFocLuCwluAVBD5ZA80jKfz28 -O p6.bin
-          gdown 146H3ohQGK4YUUAUZVXhChJYzQLHS6wpY -O p7.bin
+          dl() {
+            local id="$1" out="$2"
+            for i in 1 2 3; do
+              curl -fsSL "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" -o "$out" || true
+              if [ -s "$out" ] && [ "$(stat -c%s "$out")" -gt 500000 ]; then
+                echo "OK (direct): $out ($(stat -c%s "$out") bytes)"
+                return 0
+              fi
+              rm -f "$out"
+              if gdown "$id" -O "$out" && [ -s "$out" ] && [ "$(stat -c%s "$out")" -gt 500000 ]; then
+                echo "OK (gdown): $out"
+                return 0
+              fi
+              sleep $((i * 3))
+            done
+            echo "Failed to download $out"; exit 1
+          }
+          dl 1JC3PykA73j7o-w-tOGr2fTLnLwHndfS4 p1.bin
+          dl 17uXIT7Ts1EKOUwyqbhl_qCFLwkCHX9SS p2.bin
+          dl 1OVZOQg1qFQz0p2nRnDrn1Dv_94LV3g3W p3.bin
+          dl 1PXt504c2_0nIDS_wQ0aRlfDB9qU3N5bL p4.bin
+          dl 1vtCUgdrCNKxeByDQrK2k5l1prRFJtiCK p5.bin
+          dl 1_RpsAfQpFocLuCwluAVBD5ZA80jKfz28 p6.bin
+          dl 146H3ohQGK4YUUAUZVXhChJYzQLHS6wpY p7.bin
           cat p1.bin p2.bin p3.bin p4.bin p5.bin p6.bin p7.bin > project.zip
           unzip -q -o project.zip -d build_src
           rm -f p*.bin project.zip
