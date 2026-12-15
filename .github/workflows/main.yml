@@ -3,6 +3,8 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,14 +53,18 @@ jobs:
         run: |
           python3 bake_assets.py
           rm -rf asset_sources
-          df -h
       - name: Build v5.0 1GB+ Debug APK
         working-directory: build_src
         run: |
           gradle assembleDebug --no-daemon
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ValkyrieBridge-v5-1GB-APK
-          path: build_src/app/build/outputs/apk/debug/app-debug.apk
-          compression-level: 0
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk
+          ls -lh app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk
+      - name: Publish direct APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v5.0-${{ github.run_number }}" \
+            build_src/app/build/outputs/apk/debug/ValkyrieBridge-v5-1GB.apk \
+            --title "蔚蓝防线 v5.0 1GB 典藏版 (#${{ github.run_number }})" \
+            --notes "Pro Engine v5.0 二次元美少女 1.12 GB 直装 APK（无需解压）" \
+            --latest
